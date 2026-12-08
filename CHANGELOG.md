@@ -1,4 +1,8 @@
 # calour changelog
+## Version 2026.12.08
+Bug Fixes:
+* Update training.py to use iloc for indexing pandas Series in cross-validation loops (for compatibility with pandas 3)
+
 ## Version 2026.11.11
 New Features:
 * Add correlation_paired() - correlation with a numeric field where permutations are done only within each group (i.e. subject) defined by pair_field. Supports transform='pair_rank' (rank samples within each group), similar to diff_abundance_paired()

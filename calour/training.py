@@ -261,11 +261,11 @@ def regress(exp: Experiment, field, estimator, cv=RepeatedSortedStratifiedKFold(
             # deep copy the model by clone to avoid the impact from last iteration of fit.
             model = clone(estimator)
             model = model.set_params(**param)
-            model.fit(X[train], y[train])
+            model.fit(X[train], y.iloc[train])
             pred = model.predict(X[test])
             df = pd.DataFrame({'Y_PRED': pred,
-                               'Y_TRUE': y[test].values,
-                               'SAMPLE': y[test].index.values,
+                               'Y_TRUE': y.iloc[test].values,
+                               'SAMPLE': y.iloc[test].index.values,
                                'CV': i})
             dfs.append(df)
         yield pd.concat(dfs, axis=0).reset_index(drop=True)
@@ -388,14 +388,14 @@ def classify(exp: Experiment, fields, estimator, cv=RepeatedStratifiedKFold(n_sp
             # deep copy the model by clone to avoid the impact from last iteration of fit.
             model = clone(estimator)
             model = model.set_params(**param)
-            model.fit(X[train], y[train])
+            model.fit(X[train], y.iloc[train])
             pred = getattr(model, predict)(X[test])
             if pred.ndim > 1:
                 df = pd.DataFrame(pred, columns=model.classes_)
             else:
                 df = pd.DataFrame(pred, columns=['Y_PRED'])
-            df['Y_TRUE'] = y[test].values
-            df['SAMPLE'] = y[test].index.values
+            df['Y_TRUE'] = y.iloc[test].values
+            df['SAMPLE'] = y.iloc[test].index.values
             df['CV'] = i
             dfs.append(df)
         yield pd.concat(dfs, axis=0).reset_index(drop=True)
