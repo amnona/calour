@@ -2,6 +2,7 @@
 ## Version 2026.12.20
 New Features:
 * Add dbname parameter to plot_diff_abundance_enrichment() to select the database used for the enrichment analysis (default 'dbbact', same as before)
+* All the keys in a database section of the calour config file (i.e. dburl), and the section name (as dbname), are passed as keyword arguments to the database class constructor. Database classes should accept **kwargs (for older classes without **kwargs, only keys matching constructor parameters are passed)
 
 Bug Fixes:
 * Fix add_sample_metadata_as_features() leaving NaN in the _feature_id field of the newly added features (now set to the feature name, like other features)

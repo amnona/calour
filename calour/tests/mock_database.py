@@ -82,3 +82,18 @@ class MockDatabase(Database):
         '''return the current database version
         '''
         return '1.1.3rc1'
+
+
+class MockDatabaseURL(MockDatabase):
+    '''mock database with a named constructor parameter (no **kwargs), for testing passing config file parameters'''
+    def __init__(self, exp=None, dburl='default_url'):
+        super().__init__(exp=exp)
+        self.dburl = dburl
+
+
+class MockDatabaseKwargs(MockDatabase):
+    '''mock database accepting **kwargs, for testing passing config file parameters'''
+    def __init__(self, exp=None, dburl='default_url', **kwargs):
+        super().__init__(exp=exp)
+        self.dburl = dburl
+        self.extra_params = kwargs

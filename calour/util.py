@@ -465,6 +465,36 @@ def get_config_value(key, fallback=None, section='DEFAULT', config_file_name=Non
     return value
 
 
+def get_config_section(section, config_file_name=None):
+    '''Get all the keys/values defined in a section of the calour config file
+
+    Only keys written in the section itself are returned (keys from the
+    config file DEFAULT section are not included).
+
+    Parameters
+    ----------
+    section : str
+        the section to get the values from
+    config_file_name : str, optional
+        the full path to the config file or None to use default config file
+
+    Returns
+    -------
+    dict of {str: str}
+        the keys and values of the section (empty if the section does not exist)
+    '''
+    if config_file_name is None:
+        config_file_name = get_config_file()
+    # use a default section name that does not exist, so the DEFAULT section
+    # values are not merged into the requested section
+    config = configparser.ConfigParser(default_section='__calour_no_default_section__')
+    config.read(config_file_name)
+    if section not in config:
+        logger.debug('section %s not in config file %s' % (section, config_file_name))
+        return {}
+    return dict(config[section])
+
+
 def set_log_level(level):
     '''Set the debug level for calour
 

@@ -75,6 +75,54 @@ class ExperimentTests(Tests):
             self.assertRegex(cm.output[0], 'Please update')
         shutil.rmtree(d)
 
+    def _write_db_config(self, f, class_name):
+        calour.util.set_config_value('class_name', class_name, section='testdb', config_file_name=f)
+        calour.util.set_config_value('module_name', 'calour.tests.mock_database', section='testdb', config_file_name=f)
+        calour.util.set_config_value('min_version', '1.0', section='testdb', config_file_name=f)
+        calour.util.set_config_value('website', 'www.example.com', section='testdb', config_file_name=f)
+        calour.util.set_config_value('dburl', 'http://127.0.0.1:5000', section='testdb', config_file_name=f)
+        calour.util.set_config_value('username', 'test_user', section='testdb', config_file_name=f)
+        # a DEFAULT section key should not be passed to the database class
+        calour.util.set_config_value('default_key', 'default_value', section='DEFAULT', config_file_name=f)
+
+    def test_get_database_class_config_params(self):
+        d = mkdtemp()
+        f = join(d, 'config.txt')
+
+        # older style constructor with no **kwargs and no extra parameters - config keys are not passed
+        self._write_db_config(f, 'MockDatabase')
+        db = _get_database_class('testdb', config_file_name=f)
+        self.assertEqual(db.database_name, 'mock_db')
+
+        # older style constructor with a dburl parameter and no **kwargs - only dburl is passed
+        self._write_db_config(f, 'MockDatabaseURL')
+        db = _get_database_class('testdb', config_file_name=f)
+        self.assertEqual(db.dburl, 'http://127.0.0.1:5000')
+
+        # constructor with **kwargs - all the section keys and the section name (dbname) are passed,
+        # but not the DEFAULT section keys
+        self._write_db_config(f, 'MockDatabaseKwargs')
+        db = _get_database_class('testdb', config_file_name=f)
+        self.assertEqual(db.dburl, 'http://127.0.0.1:5000')
+        self.assertEqual(db.extra_params, {'dbname': 'testdb',
+                                           'class_name': 'MockDatabaseKwargs',
+                                           'module_name': 'calour.tests.mock_database',
+                                           'min_version': '1.0',
+                                           'website': 'www.example.com',
+                                           'username': 'test_user'})
+
+        shutil.rmtree(d)
+
+    def test_get_database_class_no_config_params(self):
+        # without the parameter in the config file, the constructor default is used
+        d = mkdtemp()
+        f = join(d, 'config.txt')
+        calour.util.set_config_value('class_name', 'MockDatabaseURL', section='testdb', config_file_name=f)
+        calour.util.set_config_value('module_name', 'calour.tests.mock_database', section='testdb', config_file_name=f)
+        db = _get_database_class('testdb', config_file_name=f)
+        self.assertEqual(db.dburl, 'default_url')
+        shutil.rmtree(d)
+
 
 if __name__ == "__main__":
     main()

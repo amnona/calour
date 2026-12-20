@@ -24,8 +24,9 @@ Functions
 from logging import getLogger
 from abc import ABC
 import importlib
+import inspect
 
-from .util import get_config_value, get_config_file, get_config_sections
+from .util import get_config_value, get_config_file, get_config_sections, get_config_section
 from .experiment import Experiment
 from packaging import version
 
@@ -283,7 +284,12 @@ class Database(ABC):
 def _get_database_class(dbname, exp=None, config_file_name=None) -> Database:
     '''Get the database class for the given database name
 
-    Uses the calour config file (calour.config) keys
+    Uses the calour config file (calour.config) keys.
+    All the keys in the database section (i.e. ``module_name``, ``class_name``, ``dburl``, etc.)
+    and the section name (as ``dbname``) are passed as keyword arguments (str values)
+    to the database class constructor (i.e. ``DBClass(exp, dbname='dbbact', module_name='dbbact_calour.dbbact', ...)``).
+    For compatibility with database classes that do not accept ``**kwargs``,
+    only keys matching their constructor parameter names are passed to them.
 
     Parameters
     ----------
@@ -320,7 +326,8 @@ def _get_database_class(dbname, exp=None, config_file_name=None) -> Database:
             return None
         # get the class
         DBClass = getattr(db_module, class_name)
-        cdb = DBClass(exp)
+        db_kwargs = _get_database_class_kwargs(DBClass, dbname, config_file_name)
+        cdb = DBClass(exp, **db_kwargs)
         # test if database version is compatible
         if min_version > version.parse('0.0'):
             db_version = version.parse(str(cdb.version()))
@@ -342,6 +349,38 @@ def _get_database_class(dbname, exp=None, config_file_name=None) -> Database:
     logger.warning('Database %s not found in config file (%s).\nSkipping.\n'
                    'Current databases in config file: %s' % (dbname, get_config_file(), databases))
     return None
+
+
+def _get_database_class_kwargs(DBClass, dbname, config_file_name=None):
+    '''Get the config file parameters to pass to the database class constructor
+
+    Parameters
+    ----------
+    DBClass : class
+        the database class (child of :class:`Database`)
+    dbname : str
+        the database section name in the config file
+    config_file_name: str or None, optional
+        None (default) to use the default calour config file.
+
+    Returns
+    -------
+    dict of {str: str}
+        the keyword arguments to pass to the DBClass constructor:
+        all the keys of the config file section, and the section name as 'dbname'
+    '''
+    db_kwargs = get_config_section(dbname, config_file_name=config_file_name)
+    db_kwargs['dbname'] = dbname
+    params = inspect.signature(DBClass).parameters
+    # older database classes do not accept **kwargs - keep only the parameters they accept
+    if not any(p.kind == p.VAR_KEYWORD for p in params.values()):
+        accepted = {name for name, p in params.items() if p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)}
+        skipped = sorted(set(db_kwargs) - accepted)
+        if skipped:
+            logger.debug('database %s: config keys %s not passed to %s (not constructor parameters)' % (dbname, skipped, DBClass.__name__))
+        db_kwargs = {k: v for k, v in db_kwargs.items() if k in accepted}
+    logger.debug('database %s: passing config keys %s to %s' % (dbname, sorted(db_kwargs), DBClass.__name__))
+    return db_kwargs
 
 
 def add_terms_to_features(exp: Experiment, dbname, use_term_list=None, field_name='common_term', term_type=None, ignore_exp=None, **kwargs) -> Experiment:

@@ -37,6 +37,8 @@ In order to create a new database interface, you need to write a python module c
 
 Additionally, you'll need to add your database to the `calour.config` file (located in the calour root directory). You need to add a section (named as the desired database name in calour) for your database, containing the module name and the class name for your database.
 
+All the keys in the section (including module_name, class_name, and any of your own keys, for example ``dburl = http://127.0.0.1:5000``), and the section name (as ``dbname``), are passed as keyword arguments (with str values) to your database class ``__init__()``, so it should accept ``**kwargs`` (i.e. ``def __init__(self, exp=None, dburl='http://www.fishdb.org', **kwargs)``). If ``__init__()`` does not accept ``**kwargs``, only the keys matching its parameter names are passed.
+
 Example:
 
 Say we have a fish database we want to add. We create a new module named fish_database, that contains the `FishDatabase` class (derived from calour.Database). We want to access this database in calour using the name "fishdb".
@@ -48,7 +50,7 @@ In the fish_database.py:
    from calour.database import Database
 
    class FishDatabase(Database):
-      def __init__(self, exp=None):
+      def __init__(self, exp=None, **kwargs):
          # we provide methods=['get'] since this database only supports L1 integration
          super().__init__(exp=exp, database_name='fishdb', methods=['get'])
 
