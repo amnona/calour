@@ -391,9 +391,9 @@ def _log_n_1d(x, n=1):
     Examples
     --------
     >>> x = np.array([0, 0, 2, 4])
-    >>> _log_n_1d(x)
+    >>> float(_log_n_1d(x))
     0.75
-    >>> _log_n_1d(x, 2)
+    >>> float(_log_n_1d(x, 2))
     1.25
     '''
     try:

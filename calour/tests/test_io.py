@@ -12,6 +12,7 @@ from os.path import join
 from io import StringIO
 import shutil
 import logging
+import warnings
 
 import scipy.sparse
 import numpy as np
@@ -151,6 +152,25 @@ class IOTests(Tests):
         exp2.normalize(inplace=True)
         self.assert_experiment_equal(exp1, exp2)
         self.assertIn('taxonomy', exp1.feature_metadata.columns)
+
+    def test_read_amplicon_wide_metadata_no_fragmentation_warning(self):
+        # a sample metadata file with many numeric columns should not cause
+        # pandas "DataFrame is highly fragmented" PerformanceWarnings
+        md = pd.read_csv(self.test1_samp, sep='\t', dtype={0: str}, index_col=0)
+        rand = np.random.RandomState(0)
+        extra = pd.DataFrame(rand.rand(len(md), 150), index=md.index, columns=['num%d' % i for i in range(150)])
+        md = pd.concat([md, extra], axis=1)
+        d = mkdtemp()
+        f = join(d, 'wide.sample.txt')
+        md.to_csv(f, sep='\t')
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter('always')
+            exp = ca.read_amplicon(self.test1_biom, f, min_reads=1000, normalize=10000)
+            exp.filter_samples('num0', [exp.sample_metadata['num0'].iloc[0]])
+        shutil.rmtree(d)
+        perf = [str(x.message) for x in w if issubclass(x.category, pd.errors.PerformanceWarning)]
+        self.assertEqual(perf, [])
+        self.assertIn('num149', exp.sample_metadata.columns)
 
     def test_read_openms_bucket_table(self):
         # load the openms bucket table with no metadata

@@ -1,4 +1,10 @@
 # calour changelog
+## Version 2026.12.20
+Bug Fixes:
+* Fix add_sample_metadata_as_features() leaving NaN in the _feature_id field of the newly added features (now set to the feature name, like other features)
+* Fix doctests failing with numpy 2 scalar representation
+* Fix "DataFrame is highly fragmented" PerformanceWarnings when reading a sample/feature metadata file with many (>100) numeric columns
+
 ## Version 2026.12.08
 Bug Fixes:
 * Update training.py to use iloc for indexing pandas Series in cross-validation loops (for compatibility with pandas 3)

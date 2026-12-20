@@ -39,6 +39,9 @@ class TTests(Tests):
                            [[1, 0, 0], [0, 1, 0], [0, 0, 1]] * 3)
         self.assertListEqual(new.feature_metadata.index[:3].tolist(),
                              ['categorical=A', 'categorical=B', 'categorical=C'])
+        # the new features also get their _feature_id (same as the index)
+        self.assertListEqual(new.feature_metadata['_feature_id'].tolist(),
+                             new.feature_metadata.index.tolist())
 
     def test_add_sample_metadata_as_features_dense(self):
         new = self.test2_dense.add_sample_metadata_as_features(['categorical'])

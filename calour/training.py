@@ -79,12 +79,12 @@ def add_sample_metadata_as_features(exp: Experiment, fields, sparse=None, inplac
     >>> new
     Experiment with 2 samples, 5 features
     >>> new.feature_metadata
-               motile
-    category=A    NaN
-    category=B    NaN
-    ph            NaN
-    otu1            y
-    otu2            n
+               motile _feature_id
+    category=A    NaN  category=A
+    category=B    NaN  category=B
+    ph            NaN          ph
+    otu1            y        otu1
+    otu2            n        otu2
     >>> new.data  # doctest: +SKIP
     array([[1. , 0. , 6.6, 1. , 2. ],
            [0. , 1. , 7.7, 3. , 4. ]])
@@ -127,7 +127,12 @@ def add_sample_metadata_as_features(exp: Experiment, fields, sparse=None, inplac
     else:
         new.data = np.concatenate([encoded, new.data], axis=1)
     # the order in the concatenation should be consistent with the data table
-    new.feature_metadata = pd.concat([pd.DataFrame(index=vec.get_feature_names_out()), new.feature_metadata], sort=False)
+    new_ids = vec.get_feature_names_out()
+    fmd = pd.concat([pd.DataFrame(index=new_ids), new.feature_metadata], sort=False)
+    # the new features get their name as _feature_id (like the existing features)
+    if '_feature_id' in fmd.columns:
+        fmd.iloc[:len(new_ids), fmd.columns.get_loc('_feature_id')] = new_ids
+    new.feature_metadata = fmd
     return new
 
 

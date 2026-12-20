@@ -328,13 +328,13 @@ def is_abundant(data, axis, cutoff=0.01, strict=False, mean_or_sum='mean'):
     --------
     >>> is_abundant(np.array([[0, 0, 1], [1, 1, 1]]), axis=1, cutoff=0.51).tolist()
     [False, True]
-    >>> is_abundant(np.array([0, 0, 1, 1]), axis=0, cutoff=0.5)
+    >>> bool(is_abundant(np.array([0, 0, 1, 1]), axis=0, cutoff=0.5))
     True
-    >>> is_abundant(np.array([0, 0, 1, 1]), axis=0, cutoff=0.5, strict=True)
+    >>> bool(is_abundant(np.array([0, 0, 1, 1]), axis=0, cutoff=0.5, strict=True))
     False
     >>> is_abundant(np.array([[0, 1, 1]]), axis=1, cutoff=2, mean_or_sum='sum').tolist()
     [True]
-    >>> is_abundant(np.array([0, 1, 1]), axis=0, cutoff=2, strict=True, mean_or_sum='sum')
+    >>> bool(is_abundant(np.array([0, 1, 1]), axis=0, cutoff=2, strict=True, mean_or_sum='sum'))
     False
     >>> is_abundant(np.array([[0, 1, 1]]), axis=1, cutoff=2.01, mean_or_sum='sum').tolist()
     [False]
@@ -465,11 +465,11 @@ def freq_ratio_1d(x, ratio):
 
     Examples
     --------
-    >>> freq_ratio_1d([0, 0, 1, 2], 2)
+    >>> bool(freq_ratio_1d([0, 0, 1, 2], 2))
     True
-    >>> freq_ratio_1d([0, 0, 1, 1], 1.01)
+    >>> bool(freq_ratio_1d([0, 0, 1, 1], 1.01))
     True
-    >>> freq_ratio_1d([0, 0, 1, 2], 1.99)
+    >>> bool(freq_ratio_1d([0, 0, 1, 2], 1.99))
     False
 
     See Also

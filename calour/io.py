@@ -361,7 +361,9 @@ def _read_metadata(ids, f, kwargs):
             errmsg = '%d duplicate id values encountered in index column %s of mapping file %r:' % (dup.sum(), column_str, f)
             errmsg += '\nvalues: %s' % set(metadata.index[dup].values)
             raise ValueError(errmsg)
-        metadata = metadata.reindex(ids)
+        # copy() consolidates the column blocks. read_csv() can return a block per column, which
+        # makes every later column insert (i.e. '_sample_id') raise a "highly fragmented" PerformanceWarning
+        metadata = metadata.reindex(ids).copy()
     return metadata
 
 
