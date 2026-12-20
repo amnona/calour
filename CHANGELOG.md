@@ -1,5 +1,8 @@
 # calour changelog
 ## Version 2026.12.20
+New Features:
+* Add dbname parameter to plot_diff_abundance_enrichment() to select the database used for the enrichment analysis (default 'dbbact', same as before)
+
 Bug Fixes:
 * Fix add_sample_metadata_as_features() leaving NaN in the _feature_id field of the newly added features (now set to the feature name, like other features)
 * Fix doctests failing with numpy 2 scalar representation

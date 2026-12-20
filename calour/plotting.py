@@ -172,7 +172,7 @@ def plot_enrichment(exp: Experiment, enriched, max_show=10, max_len=40, ax=None,
     return ax
 
 
-def plot_diff_abundance_enrichment(exp: Experiment, max_show=10, max_len=40, ax=None, colors=('green', 'red'), show_legend=True, labels_kwargs={'style': 'italic', 'weight': 'semibold'}, numbers_kwargs={'color': 'white', 'weight': 'bold'}, **kwargs) -> Tuple[mpl.axes.Axes, Experiment]:
+def plot_diff_abundance_enrichment(exp: Experiment, max_show=10, max_len=40, ax=None, colors=('green', 'red'), show_legend=True, labels_kwargs={'style': 'italic', 'weight': 'semibold'}, numbers_kwargs={'color': 'white', 'weight': 'bold'}, dbname='dbbact', **kwargs) -> Tuple[mpl.axes.Axes, Experiment]:
     '''Plot the term enrichment of differentially abundant bacteria
 
     Parameters
@@ -193,6 +193,8 @@ def plot_diff_abundance_enrichment(exp: Experiment, max_show=10, max_len=40, ax=
         Additional parameters to pass to the bar labels rendering. see matplolib.axes.Axes.set_yticklabels()
     numbers_kwargs: dict or None, optional
         Additional parameters for the number of enriched experiments labels (inside the bars) fonts. See matplolib.axes.Axes.text(). If None do not display the number of enriched experiments
+    dbname : str, optional
+        The name of the database to use for enrichment analysis. Default is 'dbbact'.
     **kwargs : dict, optional
         Additional database specific enrichment parameters (see per-database module documentation for .enrichment() method)
         For dbBact these include:
@@ -229,7 +231,7 @@ def plot_diff_abundance_enrichment(exp: Experiment, max_show=10, max_len=40, ax=
     positive = exp.feature_metadata.index.values[positive.values]
 
     # get the enrichment
-    enriched, term_features, features = exp.enrichment(features=positive, dbname='dbbact', **kwargs)
+    enriched, term_features, features = exp.enrichment(features=positive, dbname=dbname, **kwargs)
     # features=pd.DataFrame({'sequence': features}, index=features)
 
     # Create an new experiment where features are the enriched terms, and samples are the features
